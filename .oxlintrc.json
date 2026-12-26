@@ -1,0 +1,21 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react", "unicorn", "oxc", "jsx-a11y"],
+  "categories": { "correctness": "error" },
+  "rules": {
+    // The day, the save, and WebGL exist only in the browser, so components
+    // read them after the first paint and keep the latest callbacks in refs.
+    "react/set-state-in-effect": "off",
+    "react/refs": "off",
+    "react/exhaustive-deps": "off",
+    "react/exhaustive-effect-dependencies": "off",
+    "react/memo-dependencies": "off",
+    // The cloth is an application region with its own keys.
+    "jsx-a11y/no-noninteractive-tabindex": "off",
+    "jsx-a11y/no-noninteractive-element-interactions": "off",
+    "jsx-a11y/click-events-have-key-events": "off",
+    "jsx-a11y/prefer-tag-over-role": "off",
+    "jsx-a11y/control-has-associated-label": "off"
+  },
+  "ignorePatterns": ["src/routeTree.gen.ts", "worker-configuration.d.ts", "drizzle", "dist"]
+}

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Fourfold">
+  <!-- 1 cloth in 4 quarters: 3 lie open, and the last is folded over to its back. -->
+  <rect width="1024" height="1024" fill="#e2542f"/>
+  <path fill="#fae8cd" d="M96 480C96 268 268 96 480 96V480Z"/>
+  <path fill="#fae8cd" d="M544 928C756 928 928 756 928 544H544Z"/>
+  <path fill="#fae8cd" d="M480 928C268 928 96 756 96 544H480Z"/>
+  <path fill="#592536" d="M544 96H928L544 480Z"/>
+  <path fill="#f0a823" d="M928 96V480H544Z"/>
+</svg>

@@ -1,6 +1,12 @@
-import { sqliteTable, text, integer } from 'drizzle-orm/sqlite-core';
+import {
+  integer,
+  primaryKey,
+  sqliteTable,
+  text
+} from 'drizzle-orm/sqlite-core';
 
-// Better Auth tables. After adding an auth plugin, run
+// Better Auth tables from the starter. Fourfold has no accounts and never reads
+// or writes them. If you add accounts: after adding an auth plugin, run
 // `pnpm run auth:generate --yes`, copy only its new tables and columns from the
 // generated `auth-schema.ts` into this section, then delete that file.
 
@@ -73,15 +79,29 @@ export const verification = sqliteTable('verification', {
   )
 });
 
-// Define your own tables below, then run `pnpm run db:generate` to create a
-// migration. Migrations are applied to the production D1 database on publish.
-//
-// Example:
-//
-// export const posts = sqliteTable('posts', {
-//   id: integer('id').primaryKey({ autoIncrement: true }),
-//   title: text('title').notNull(),
-//   createdAt: integer('created_at', { mode: 'timestamp' })
-//     .notNull()
-//     .$defaultFn(() => new Date()),
-// });
+/**
+ * 1 row for each finished cloth. `id` is random and new for every day, so rows
+ * can't be linked to a person or to each other.
+ */
+export const results = sqliteTable(
+  'results',
+  {
+    day: text('day').notNull(),
+    id: text('id').notNull(),
+    folds: integer('folds').notNull()
+  },
+  (table) => [primaryKey({ columns: [table.day, table.id] })]
+);
+
+/** Counts requests by a salted hash of the address, never the address. */
+export const rateLimits = sqliteTable('rate_limits', {
+  key: text('key').primaryKey(),
+  period: integer('period').notNull(),
+  count: integer('count').notNull()
+});
+
+/** A new salt every day; old ones are deleted, so old hashes mean nothing. */
+export const rateSalts = sqliteTable('rate_salts', {
+  day: text('day').primaryKey(),
+  salt: text('salt').notNull()
+});

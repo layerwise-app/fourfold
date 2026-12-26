@@ -1,5 +1,6 @@
 import { createIsomorphicFn } from '@tanstack/react-start';
 import { getRequestUrl } from '@tanstack/react-start/server';
+import { config } from '~/config';
 
 type Site = {
   name: string;
@@ -23,16 +24,16 @@ type Site = {
 
 /** What search engines and link previews read about this site. */
 export const site: Site = {
-  name: 'My App',
-  description: 'Built with Layerwise',
-  url: '',
-  image: '',
-  imageAlt: '',
+  name: config.name,
+  description: config.description,
+  url: config.url,
+  image: '/og-image.png',
+  imageAlt: 'A printed cloth with 1 side folded over, on a plain table',
   googleSiteVerification: ''
 };
 
 /** Public pages in `/sitemap.xml`. Add every page search engines should find. */
-export const sitemapPaths: string[] = ['/'];
+export const sitemapPaths: string[] = ['/', '/clothesline', '/practice', '/how'];
 
 const requestOrigin = createIsomorphicFn()
   .server(() => getRequestUrl().origin)

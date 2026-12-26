@@ -1,28 +1,32 @@
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, useNavigate } from '@tanstack/react-router';
+import { useEffect, useState } from 'react';
+import { Daily } from '~/components/Daily';
+import { Lesson } from '~/components/Lesson';
+import { Shell } from '~/components/Shell';
+import { TableWaiting } from '~/components/TableWaiting';
+import { config } from '~/config';
+import { type Day, weekdayName } from '~/game/calendar';
 import { site, siteUrl } from '~/lib/site';
+import { update, useSave, useToday } from '~/state/store';
 import { seo } from '~/utils/seo';
 
-// A placeholder: the agent replaces this page with the app it builds.
-const homePageTitle = 'Your app will appear here';
-
-const footerLinks = [
-  { label: 'Layerwise', href: 'https://layerwise.app' },
-  { label: 'Docs', href: 'https://layerwise.app/docs' },
-  { label: 'Templates', href: 'https://layerwise.app/templates' },
-  { label: 'Pricing', href: 'https://layerwise.app/pricing' },
-  { label: 'Blog', href: 'https://layerwise.app/blog' }
-];
+type Search = { lesson?: boolean; open?: string };
 
 export const Route = createFileRoute('/')({
+  validateSearch: (search: Record<string, unknown>): Search => ({
+    ...(search.lesson === true && { lesson: true }),
+    ...(typeof search.open === 'string' && { open: search.open })
+  }),
   head: () =>
     seo({
-      title: homePageTitle,
+      title: `${site.name}: a daily puzzle about folding cloth`,
       description: site.description,
       path: '/',
       jsonLd: {
         '@context': 'https://schema.org',
         '@type': 'WebSite',
         name: site.name,
+        description: site.description,
         url: siteUrl('/')
       }
     }),
@@ -30,29 +34,53 @@ export const Route = createFileRoute('/')({
 });
 
 function Home() {
-  return (
-    <div className='flex min-h-[100dvh] flex-col bg-background'>
-      <main className='flex flex-1 flex-col items-center justify-center px-6 py-16 text-center sm:px-8'>
-        <h1 className='max-w-3xl text-balance text-4xl font-bold tracking-tight text-foreground sm:text-5xl md:text-6xl'>
-          {homePageTitle}
-        </h1>
-      </main>
+  const search = Route.useSearch();
+  const navigate = useNavigate();
+  const save = useSave();
+  const today = useToday();
+  const [day, setDay] = useState<Day | null>(null);
 
-      <footer className='w-full border-t'>
-        <nav className='container mx-auto flex flex-wrap items-center justify-center gap-x-6 gap-y-3 px-6 py-6 text-sm'>
-          {footerLinks.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              target='_blank'
-              rel='noopener noreferrer'
-              className='text-muted-foreground transition-colors hover:text-foreground'
-            >
-              {link.label}
-            </a>
-          ))}
-        </nav>
-      </footer>
-    </div>
+  // The cloth stays on the table after midnight; the new one waits its turn.
+  useEffect(() => {
+    if (today && !day) setDay(today);
+  }, [today, day]);
+
+  // Offline, the service worker sends every other address here.
+  const wanted = search.open?.match(/^\/day\/(\d{4}-\d{2}-\d{2})$/)?.[1];
+  useEffect(() => {
+    if (wanted) void navigate({ to: '/day/$date', params: { date: wanted }, replace: true });
+  }, [wanted, navigate]);
+
+  if (!save || !today || !day || wanted)
+    return (
+      <Shell>
+        <TableWaiting>
+          <h1 className='date'>Today's cloth</h1>
+        </TableWaiting>
+      </Shell>
+    );
+  if (config.parts.lesson && (search.lesson || !save.lesson))
+    return (
+      <Shell footer={false}>
+        <Lesson
+          onDone={() => {
+            update((s) => ({ ...s, lesson: true }));
+            void navigate({ to: '/', search: {}, replace: true });
+          }}
+        />
+      </Shell>
+    );
+  return (
+    <Shell>
+      {today > day && (
+        <p className='midnight' role='status'>
+          It is past midnight, and {weekdayName(today)}'s cloth is ready. This one still counts for {weekdayName(day)}.{' '}
+          <button type='button' className='button' onClick={() => setDay(today)}>
+            Open {weekdayName(today)}'s cloth
+          </button>
+        </p>
+      )}
+      <Daily key={day} day={day} today={today} />
+    </Shell>
   );
 }
